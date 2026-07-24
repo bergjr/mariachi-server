@@ -1,0 +1,18 @@
+$kind: http-request
+url: "{{base_url}}/hotels"
+method: POST
+headers:
+  Content-Type: application/json
+  Authorization: Bearer {{admin_token}}
+body:
+  type: text
+  content: |-
+    {
+      "name": "Casa Fayette",
+      "city": "Guadalajara",
+      "country": "Mexico",
+      "amenities": ["WiFi", "Rooftop Bar", "Restaurant", "Concierge"],
+      "price": 150,
+      "roomsAvailable": 20
+    }
+order: 3000

@@ -1,0 +1,21 @@
+$kind: http-request
+url: "{{base_url}}/flights"
+method: POST
+headers:
+  Content-Type: application/json
+  Authorization: Bearer {{admin_token}}
+body:
+  type: text
+  content: |-
+    {
+      "from": "London (LHR)",
+      "to": "Cancun (CUN)",
+      "airline": "British Airways",
+      "departure": "2026-08-20T10:00:00.000Z",
+      "arrival": "2026-08-20T22:45:00.000Z",
+      "duration": "10h 45m",
+      "stops": "Non-stop",
+      "price": 620,
+      "seatsAvailable": 110
+    }
+order: 2000

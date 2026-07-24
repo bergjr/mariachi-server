@@ -1,0 +1,18 @@
+$kind: http-request
+url: "{{base_url}}/hotels"
+method: POST
+headers:
+  Content-Type: application/json
+  Authorization: Bearer {{admin_token}}
+body:
+  type: text
+  content: |-
+    {
+      "name": "Azulik Tulum",
+      "city": "Tulum",
+      "country": "Mexico",
+      "amenities": ["WiFi", "Beach Access", "Spa", "Restaurant", "Yoga Classes"],
+      "price": 420,
+      "roomsAvailable": 18
+    }
+order: 5000

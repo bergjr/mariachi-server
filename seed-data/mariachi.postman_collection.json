@@ -1,0 +1,504 @@
+{
+  "info": {
+    "name": "Mariachi Server - Seed Data",
+    "_postman_id": "mariachi-seed-collection",
+    "description": "Run requests in order to populate the database.\n\n1. Register Admin\n2. Login Admin (saves token automatically)\n3. Create Flights (uses saved token)\n4. Create Hotels (uses saved token)\n5. Register Regular User\n6. Login Regular User (saves token)\n7. Create Booking",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:3000/api",
+      "type": "string"
+    },
+    {
+      "key": "admin_token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "user_token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "flight_id_1",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "hotel_id_1",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "car_id_1",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "user_id",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "1. Register Admin",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/auth/register", "host": ["{{base_url}}"], "path": ["auth", "register"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Admin User\",\n  \"email\": \"admin@mariachi.com\",\n  \"password\": \"Admin1234\"\n}"
+            },
+            "description": "Registers the admin account. After creating, you must manually set the role to 'admin' in MongoDB (or via a DB client), then log in again to get an admin token."
+          }
+        },
+        {
+          "name": "2. Login Admin",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.token) {",
+                  "  pm.collectionVariables.set('admin_token', json.token);",
+                  "  console.log('Admin token saved.');",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/auth/login", "host": ["{{base_url}}"], "path": ["auth", "login"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@mariachi.com\",\n  \"password\": \"Admin1234\"\n}"
+            },
+            "description": "Logs in and saves the admin JWT token to the collection variable {{admin_token}}."
+          }
+        },
+        {
+          "name": "3. Register Regular User",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/auth/register", "host": ["{{base_url}}"], "path": ["auth", "register"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Jane Doe\",\n  \"email\": \"jane@example.com\",\n  \"password\": \"Password1234\"\n}"
+            }
+          }
+        },
+        {
+          "name": "4. Login Regular User",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.token) {",
+                  "  pm.collectionVariables.set('user_token', json.token);",
+                  "  pm.collectionVariables.set('user_id', json.user.id);",
+                  "  console.log('User token and ID saved.');",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/auth/login", "host": ["{{base_url}}"], "path": ["auth", "login"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"jane@example.com\",\n  \"password\": \"Password1234\"\n}"
+            },
+            "description": "Logs in and saves the user JWT token to {{user_token}} and user ID to {{user_id}}."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Flights",
+      "item": [
+        {
+          "name": "Create Flight 1 - New York to Mexico City",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json._id) {",
+                  "  pm.collectionVariables.set('flight_id_1', json._id);",
+                  "  console.log('Flight 1 ID saved:', json._id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+            ],
+            "url": { "raw": "{{base_url}}/flights", "host": ["{{base_url}}"], "path": ["flights"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"from\": \"New York (JFK)\",\n  \"to\": \"Mexico City (MEX)\",\n  \"airline\": \"Aeromexico\",\n  \"departure\": \"2026-08-15T07:00:00.000Z\",\n  \"arrival\": \"2026-08-15T11:30:00.000Z\",\n  \"duration\": \"4h 30m\",\n  \"stops\": \"Non-stop\",\n  \"price\": 310,\n  \"seatsAvailable\": 90\n}"
+            }
+          }
+        },
+        {
+          "name": "Create Flight 2 - London to Cancun",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+            ],
+            "url": { "raw": "{{base_url}}/flights", "host": ["{{base_url}}"], "path": ["flights"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"from\": \"London (LHR)\",\n  \"to\": \"Cancun (CUN)\",\n  \"airline\": \"British Airways\",\n  \"departure\": \"2026-08-20T10:00:00.000Z\",\n  \"arrival\": \"2026-08-20T22:45:00.000Z\",\n  \"duration\": \"10h 45m\",\n  \"stops\": \"Non-stop\",\n  \"price\": 620,\n  \"seatsAvailable\": 110\n}"
+            }
+          }
+        },
+        {
+          "name": "Create Flight 3 - Madrid to Guadalajara",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+            ],
+            "url": { "raw": "{{base_url}}/flights", "host": ["{{base_url}}"], "path": ["flights"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"from\": \"Madrid (MAD)\",\n  \"to\": \"Guadalajara (GDL)\",\n  \"airline\": \"Iberia\",\n  \"departure\": \"2026-09-01T13:00:00.000Z\",\n  \"arrival\": \"2026-09-01T23:30:00.000Z\",\n  \"duration\": \"11h 30m\",\n  \"stops\": \"Non-stop\",\n  \"price\": 580,\n  \"seatsAvailable\": 75\n}"
+            }
+          }
+        },
+        {
+          "name": "Create Flight 4 - Toronto to Monterrey",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+            ],
+            "url": { "raw": "{{base_url}}/flights", "host": ["{{base_url}}"], "path": ["flights"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"from\": \"Toronto (YYZ)\",\n  \"to\": \"Monterrey (MTY)\",\n  \"airline\": \"Air Canada\",\n  \"departure\": \"2026-09-10T09:00:00.000Z\",\n  \"arrival\": \"2026-09-10T14:15:00.000Z\",\n  \"duration\": \"4h 15m\",\n  \"stops\": \"Non-stop\",\n  \"price\": 270,\n  \"seatsAvailable\": 65\n}"
+            }
+          }
+        },
+        {
+          "name": "Create Flight 5 - Tokyo to Mexico City (1 stop)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+            ],
+            "url": { "raw": "{{base_url}}/flights", "host": ["{{base_url}}"], "path": ["flights"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"from\": \"Tokyo (NRT)\",\n  \"to\": \"Mexico City (MEX)\",\n  \"airline\": \"Japan Airlines\",\n  \"departure\": \"2026-09-15T11:00:00.000Z\",\n  \"arrival\": \"2026-09-16T09:30:00.000Z\",\n  \"duration\": \"16h 30m\",\n  \"stops\": \"1 stop\",\n  \"price\": 940,\n  \"seatsAvailable\": 50\n}"
+            }
+          }
+        },
+        {
+          "name": "Create Flight 6 - Bogota to Cancun",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+            ],
+            "url": { "raw": "{{base_url}}/flights", "host": ["{{base_url}}"], "path": ["flights"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"from\": \"Bogota (BOG)\",\n  \"to\": \"Cancun (CUN)\",\n  \"airline\": \"Avianca\",\n  \"departure\": \"2026-09-20T06:00:00.000Z\",\n  \"arrival\": \"2026-09-20T11:45:00.000Z\",\n  \"duration\": \"4h 45m\",\n  \"stops\": \"Non-stop\",\n  \"price\": 230,\n  \"seatsAvailable\": 85\n}"
+            }
+          }
+        },
+        {
+          "name": "Get All Flights",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{base_url}}/flights", "host": ["{{base_url}}"], "path": ["flights"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Hotels",
+      "item": [
+        {
+          "name": "Create Hotel 1 - Mexico City Luxury",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json._id) {",
+                  "  pm.collectionVariables.set('hotel_id_1', json._id);",
+                  "  console.log('Hotel 1 ID saved:', json._id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+            ],
+            "url": { "raw": "{{base_url}}/hotels", "host": ["{{base_url}}"], "path": ["hotels"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Gran Hotel Ciudad de Mexico\",\n  \"city\": \"Mexico City\",\n  \"country\": \"Mexico\",\n  \"amenities\": [\"WiFi\", \"Pool\", \"Gym\", \"Spa\", \"Restaurant\", \"Parking\"],\n  \"price\": 280,\n  \"roomsAvailable\": 30\n}"
+            }
+          }
+        },
+        {
+          "name": "Create Hotel 2 - Cancun Beach Resort",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+            ],
+            "url": { "raw": "{{base_url}}/hotels", "host": ["{{base_url}}"], "path": ["hotels"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Paradisus Cancun\",\n  \"city\": \"Cancun\",\n  \"country\": \"Mexico\",\n  \"amenities\": [\"WiFi\", \"Pool\", \"Beach Access\", \"All Inclusive\", \"Bar\", \"Restaurant\"],\n  \"price\": 320,\n  \"roomsAvailable\": 50\n}"
+            }
+          }
+        },
+        {
+          "name": "Create Hotel 3 - Guadalajara Boutique",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+            ],
+            "url": { "raw": "{{base_url}}/hotels", "host": ["{{base_url}}"], "path": ["hotels"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Casa Fayette\",\n  \"city\": \"Guadalajara\",\n  \"country\": \"Mexico\",\n  \"amenities\": [\"WiFi\", \"Rooftop Bar\", \"Restaurant\", \"Concierge\"],\n  \"price\": 150,\n  \"roomsAvailable\": 20\n}"
+            }
+          }
+        },
+        {
+          "name": "Create Hotel 4 - Monterrey Business",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+            ],
+            "url": { "raw": "{{base_url}}/hotels", "host": ["{{base_url}}"], "path": ["hotels"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Fiesta Inn Monterrey\",\n  \"city\": \"Monterrey\",\n  \"country\": \"Mexico\",\n  \"amenities\": [\"WiFi\", \"Gym\", \"Restaurant\", \"Parking\", \"Meeting Rooms\"],\n  \"price\": 110,\n  \"roomsAvailable\": 35\n}"
+            }
+          }
+        },
+        {
+          "name": "Create Hotel 5 - Tulum Eco Resort",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+            ],
+            "url": { "raw": "{{base_url}}/hotels", "host": ["{{base_url}}"], "path": ["hotels"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Azulik Tulum\",\n  \"city\": \"Tulum\",\n  \"country\": \"Mexico\",\n  \"amenities\": [\"WiFi\", \"Beach Access\", \"Spa\", \"Restaurant\", \"Yoga Classes\"],\n  \"price\": 420,\n  \"roomsAvailable\": 18\n}"
+            }
+          }
+        },
+        {
+          "name": "Get All Hotels",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{base_url}}/hotels", "host": ["{{base_url}}"], "path": ["hotels"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Cars",
+      "item": [
+        {
+          "name": "Create Car 1 - Sedan Mexico City",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json._id) {",
+                  "  pm.collectionVariables.set('car_id_1', json._id);",
+                  "  console.log('Car 1 ID saved:', json._id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+            ],
+            "url": { "raw": "{{base_url}}/cars", "host": ["{{base_url}}"], "path": ["cars"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"make\": \"Nissan\",\n  \"model\": \"Versa\",\n  \"year\": 2024,\n  \"category\": \"economy\",\n  \"city\": \"Mexico City\",\n  \"country\": \"Mexico\",\n  \"seats\": 5,\n  \"transmission\": \"automatic\",\n  \"pricePerDay\": 35,\n  \"available\": true\n}"
+            }
+          }
+        },
+        {
+          "name": "Create Car 2 - SUV Cancun",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+            ],
+            "url": { "raw": "{{base_url}}/cars", "host": ["{{base_url}}"], "path": ["cars"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"make\": \"Toyota\",\n  \"model\": \"RAV4\",\n  \"year\": 2024,\n  \"category\": \"suv\",\n  \"city\": \"Cancun\",\n  \"country\": \"Mexico\",\n  \"seats\": 5,\n  \"transmission\": \"automatic\",\n  \"pricePerDay\": 75,\n  \"available\": true\n}"
+            }
+          }
+        },
+        {
+          "name": "Create Car 3 - Compact Guadalajara",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+            ],
+            "url": { "raw": "{{base_url}}/cars", "host": ["{{base_url}}"], "path": ["cars"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"make\": \"Volkswagen\",\n  \"model\": \"Vento\",\n  \"year\": 2023,\n  \"category\": \"compact\",\n  \"city\": \"Guadalajara\",\n  \"country\": \"Mexico\",\n  \"seats\": 5,\n  \"transmission\": \"manual\",\n  \"pricePerDay\": 28,\n  \"available\": true\n}"
+            }
+          }
+        },
+        {
+          "name": "Create Car 4 - Luxury Monterrey",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+            ],
+            "url": { "raw": "{{base_url}}/cars", "host": ["{{base_url}}"], "path": ["cars"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"make\": \"BMW\",\n  \"model\": \"3 Series\",\n  \"year\": 2025,\n  \"category\": \"luxury\",\n  \"city\": \"Monterrey\",\n  \"country\": \"Mexico\",\n  \"seats\": 5,\n  \"transmission\": \"automatic\",\n  \"pricePerDay\": 140,\n  \"available\": true\n}"
+            }
+          }
+        },
+        {
+          "name": "Create Car 5 - Van Tulum",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+            ],
+            "url": { "raw": "{{base_url}}/cars", "host": ["{{base_url}}"], "path": ["cars"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"make\": \"Chrysler\",\n  \"model\": \"Voyager\",\n  \"year\": 2023,\n  \"category\": \"van\",\n  \"city\": \"Tulum\",\n  \"country\": \"Mexico\",\n  \"seats\": 7,\n  \"transmission\": \"automatic\",\n  \"pricePerDay\": 90,\n  \"available\": true\n}"
+            }
+          }
+        },
+        {
+          "name": "Get All Cars",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{base_url}}/cars", "host": ["{{base_url}}"], "path": ["cars"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Bookings",
+      "item": [
+        {
+          "name": "Create Flight Booking",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{user_token}}" }
+            ],
+            "url": { "raw": "{{base_url}}/bookings", "host": ["{{base_url}}"], "path": ["bookings"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"flight\",\n  \"flight\": \"{{flight_id_1}}\",\n  \"guests\": 2,\n  \"totalPrice\": 640\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "description": "Uses the flight_id_1 variable saved when creating Flight 1."
+          }
+        },
+        {
+          "name": "Create Hotel Booking",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{user_token}}" }
+            ],
+            "url": { "raw": "{{base_url}}/bookings", "host": ["{{base_url}}"], "path": ["bookings"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"hotel\",\n  \"hotel\": \"{{hotel_id_1}}\",\n  \"checkIn\": \"2026-08-15T14:00:00.000Z\",\n  \"checkOut\": \"2026-08-18T11:00:00.000Z\",\n  \"guests\": 2,\n  \"totalPrice\": 1050\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "description": "Uses the hotel_id_1 variable saved when creating Hotel 1."
+          }
+        },
+        {
+          "name": "Get All Bookings (Admin)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+            ],
+            "url": { "raw": "{{base_url}}/bookings", "host": ["{{base_url}}"], "path": ["bookings"] }
+          }
+        }
+      ]
+    }
+  ]
+}

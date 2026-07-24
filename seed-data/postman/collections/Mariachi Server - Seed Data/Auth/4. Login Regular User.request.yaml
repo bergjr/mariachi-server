@@ -1,0 +1,24 @@
+$kind: http-request
+description: Logs in and saves the user JWT token to {{user_token}} and user ID to {{user_id}}.
+url: "{{base_url}}/auth/login"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "email": "jane@example.com",
+      "password": "Password1234"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      const json = pm.response.json();
+      if (json.token) {
+        pm.collectionVariables.set('user_token', json.token);
+        pm.collectionVariables.set('user_id', json.user.id);
+        console.log('User token and ID saved.');
+      }
+    language: text/javascript
+order: 4000

@@ -1,0 +1,15 @@
+$kind: http-request
+description: Registers the admin account. After creating, you must manually set the role to 'admin' in MongoDB (or via a DB client), then log in again to get an admin token.
+url: "{{base_url}}/auth/register"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "name": "Admin User",
+      "email": "admin@mariachi.com",
+      "password": "Admin1234"
+    }
+order: 1000

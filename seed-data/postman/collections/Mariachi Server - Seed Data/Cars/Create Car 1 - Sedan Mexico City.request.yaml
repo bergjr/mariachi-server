@@ -1,0 +1,31 @@
+$kind: http-request
+url: "{{base_url}}/cars"
+method: POST
+headers:
+  Content-Type: application/json
+  Authorization: Bearer {{admin_token}}
+body:
+  type: text
+  content: |-
+    {
+      "make": "Nissan",
+      "model": "Versa",
+      "year": 2024,
+      "category": "economy",
+      "city": "Mexico City",
+      "country": "Mexico",
+      "seats": 5,
+      "transmission": "automatic",
+      "pricePerDay": 35,
+      "available": true
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      const json = pm.response.json();
+      if (json._id) {
+        pm.collectionVariables.set('car_id_1', json._id);
+        console.log('Car 1 ID saved:', json._id);
+      }
+    language: text/javascript
+order: 1000

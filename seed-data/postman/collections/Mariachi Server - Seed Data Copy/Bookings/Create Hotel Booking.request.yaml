@@ -1,0 +1,19 @@
+$kind: http-request
+description: Uses the hotel_id_1 variable saved when creating Hotel 1.
+url: "{{base_url}}/bookings"
+method: POST
+headers:
+  Content-Type: application/json
+  Authorization: Bearer {{user_token}}
+body:
+  type: json
+  content: |-
+    {
+      "type": "hotel",
+      "hotel": "{{hotel_id_1}}",
+      "checkIn": "2026-08-15T14:00:00.000Z",
+      "checkOut": "2026-08-18T11:00:00.000Z",
+      "guests": 2,
+      "totalPrice": 1050
+    }
+order: 2000

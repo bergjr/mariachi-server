@@ -1,0 +1,17 @@
+$kind: http-request
+description: Uses the flight_id_1 variable saved when creating Flight 1.
+url: "{{base_url}}/bookings"
+method: POST
+headers:
+  Content-Type: application/json
+  Authorization: Bearer {{user_token}}
+body:
+  type: json
+  content: |-
+    {
+      "type": "flight",
+      "flight": "{{flight_id_1}}",
+      "guests": 2,
+      "totalPrice": 640
+    }
+order: 1000

@@ -1,0 +1,21 @@
+$kind: http-request
+url: "{{base_url}}/flights"
+method: POST
+headers:
+  Content-Type: application/json
+  Authorization: Bearer {{admin_token}}
+body:
+  type: text
+  content: |-
+    {
+      "from": "Bogota (BOG)",
+      "to": "Cancun (CUN)",
+      "airline": "Avianca",
+      "departure": "2026-09-20T06:00:00.000Z",
+      "arrival": "2026-09-20T11:45:00.000Z",
+      "duration": "4h 45m",
+      "stops": "Non-stop",
+      "price": 230,
+      "seatsAvailable": 85
+    }
+order: 6000

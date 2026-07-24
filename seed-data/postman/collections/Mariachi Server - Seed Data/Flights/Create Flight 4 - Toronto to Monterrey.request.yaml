@@ -1,0 +1,21 @@
+$kind: http-request
+url: "{{base_url}}/flights"
+method: POST
+headers:
+  Content-Type: application/json
+  Authorization: Bearer {{admin_token}}
+body:
+  type: text
+  content: |-
+    {
+      "from": "Toronto (YYZ)",
+      "to": "Monterrey (MTY)",
+      "airline": "Air Canada",
+      "departure": "2026-09-10T09:00:00.000Z",
+      "arrival": "2026-09-10T14:15:00.000Z",
+      "duration": "4h 15m",
+      "stops": "Non-stop",
+      "price": 270,
+      "seatsAvailable": 65
+    }
+order: 4000

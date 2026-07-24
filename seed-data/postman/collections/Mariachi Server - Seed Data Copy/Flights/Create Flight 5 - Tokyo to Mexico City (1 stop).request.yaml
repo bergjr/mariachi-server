@@ -1,0 +1,21 @@
+$kind: http-request
+url: "{{base_url}}/flights"
+method: POST
+headers:
+  Content-Type: application/json
+  Authorization: Bearer {{admin_token}}
+body:
+  type: text
+  content: |-
+    {
+      "from": "Tokyo (NRT)",
+      "to": "Mexico City (MEX)",
+      "airline": "Japan Airlines",
+      "departure": "2026-09-15T11:00:00.000Z",
+      "arrival": "2026-09-16T09:30:00.000Z",
+      "duration": "16h 30m",
+      "stops": "1 stop",
+      "price": 940,
+      "seatsAvailable": 50
+    }
+order: 5000

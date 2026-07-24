@@ -1,0 +1,22 @@
+$kind: http-request
+url: "{{base_url}}/cars"
+method: POST
+headers:
+  Content-Type: application/json
+  Authorization: Bearer {{admin_token}}
+body:
+  type: text
+  content: |-
+    {
+      "make": "BMW",
+      "model": "3 Series",
+      "year": 2025,
+      "category": "luxury",
+      "city": "Monterrey",
+      "country": "Mexico",
+      "seats": 5,
+      "transmission": "automatic",
+      "pricePerDay": 140,
+      "available": true
+    }
+order: 4000

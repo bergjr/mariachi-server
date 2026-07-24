@@ -1,0 +1,18 @@
+$kind: http-request
+url: "{{base_url}}/hotels"
+method: POST
+headers:
+  Content-Type: application/json
+  Authorization: Bearer {{admin_token}}
+body:
+  type: text
+  content: |-
+    {
+      "name": "Suncoast Inn",
+      "city": "Miami",
+      "country": "USA",
+      "amenities": ["WiFi", "Pool", "Breakfast Included"],
+      "price": 95,
+      "roomsAvailable": 15
+    }
+order: 3000

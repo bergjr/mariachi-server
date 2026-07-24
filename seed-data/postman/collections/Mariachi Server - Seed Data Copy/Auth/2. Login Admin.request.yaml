@@ -1,0 +1,23 @@
+$kind: http-request
+description: Logs in and saves the admin JWT token to the collection variable {{admin_token}}.
+url: "{{base_url}}/auth/login"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "email": "admin@mariachi.com",
+      "password": "Admin1234"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      const json = pm.response.json();
+      if (json.token) {
+        pm.collectionVariables.set('admin_token', json.token);
+        console.log('Admin token saved.');
+      }
+    language: text/javascript
+order: 2000

@@ -1,0 +1,18 @@
+$kind: http-request
+url: "{{base_url}}/hotels"
+method: POST
+headers:
+  Content-Type: application/json
+  Authorization: Bearer {{admin_token}}
+body:
+  type: text
+  content: |-
+    {
+      "name": "Paradisus Cancun",
+      "city": "Cancun",
+      "country": "Mexico",
+      "amenities": ["WiFi", "Pool", "Beach Access", "All Inclusive", "Bar", "Restaurant"],
+      "price": 320,
+      "roomsAvailable": 50
+    }
+order: 2000

@@ -1,0 +1,30 @@
+$kind: http-request
+url: "{{base_url}}/flights"
+method: POST
+headers:
+  Content-Type: application/json
+  Authorization: Bearer {{admin_token}}
+body:
+  type: text
+  content: |-
+    {
+      "from": "New York (JFK)",
+      "to": "Mexico City (MEX)",
+      "airline": "Aeromexico",
+      "departure": "2026-08-15T07:00:00.000Z",
+      "arrival": "2026-08-15T11:30:00.000Z",
+      "duration": "4h 30m",
+      "stops": "Non-stop",
+      "price": 310,
+      "seatsAvailable": 90
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      const json = pm.response.json();
+      if (json._id) {
+        pm.collectionVariables.set('flight_id_1', json._id);
+        console.log('Flight 1 ID saved:', json._id);
+      }
+    language: text/javascript
+order: 1000

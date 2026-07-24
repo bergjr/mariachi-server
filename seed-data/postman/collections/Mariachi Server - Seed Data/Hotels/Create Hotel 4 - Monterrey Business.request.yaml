@@ -1,0 +1,18 @@
+$kind: http-request
+url: "{{base_url}}/hotels"
+method: POST
+headers:
+  Content-Type: application/json
+  Authorization: Bearer {{admin_token}}
+body:
+  type: text
+  content: |-
+    {
+      "name": "Fiesta Inn Monterrey",
+      "city": "Monterrey",
+      "country": "Mexico",
+      "amenities": ["WiFi", "Gym", "Restaurant", "Parking", "Meeting Rooms"],
+      "price": 110,
+      "roomsAvailable": 35
+    }
+order: 4000

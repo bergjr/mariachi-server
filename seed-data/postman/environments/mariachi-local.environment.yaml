@@ -1,0 +1,8 @@
+name: mariachi-local
+values:
+  - key: admin_token
+    secret: true
+  - key: base_url
+    value: ''
+  - key: user_token
+    value: ''

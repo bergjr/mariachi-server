@@ -1,0 +1,14 @@
+# Use this workspace to collaborate
+workspace:
+  id: b2b9912a-eadc-42cd-8f2c-8d77db806ed6
+
+localResources:
+  collections:
+    - ../mariachi.postman_collection.json
+
+# Each entry here maps a local resource to one or more corresponding objects in Postman Cloud
+
+cloudResources:
+  collections:
+    ../postman/collections/Mariachi Server - Seed Data Copy: f8dc1508-57ce-489b-ab3f-78c1e64bd970
+    ../postman/collections/Mariachi Server - Seed Data: 6df44393-c986-499b-b68b-63397e1b97b9

@@ -1,0 +1,18 @@
+$kind: http-request
+url: "{{base_url}}/hotels"
+method: POST
+headers:
+  Content-Type: application/json
+  Authorization: Bearer {{admin_token}}
+body:
+  type: text
+  content: |-
+    {
+      "name": "Pacific Breeze Resort",
+      "city": "Los Angeles",
+      "country": "USA",
+      "amenities": ["WiFi", "Pool", "Beach Access", "Bar", "Restaurant"],
+      "price": 220,
+      "roomsAvailable": 40
+    }
+order: 2000
