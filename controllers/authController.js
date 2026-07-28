@@ -48,33 +48,34 @@ exports.getMe = async (req, res) => {
 exports.updateMe = async (req, res) => {
   try {
     const { name, email, password, currentPassword } = req.body;
-    const updates = {};
 
-    if (name) updates.name = name;
+    if (!name && !email && !password)
+      return res.status(400).json({ message: 'No valid fields provided to update' });
 
     // Email or password change always requires current password verification
-    if (email || password) {
+    const needsCurrentPassword = Boolean(email || password);
+    const user = await User.findById(req.user._id).select(needsCurrentPassword ? '+password' : '');
+    if (!user) return res.status(404).json({ message: 'User not found' });
+
+    if (needsCurrentPassword) {
       if (!currentPassword)
         return res.status(400).json({ message: 'Current password is required to change email or password' });
 
-      const user = await User.findById(req.user._id).select('+password');
       const valid = await user.comparePassword(currentPassword);
       if (!valid)
         return res.status(401).json({ message: 'Current password is incorrect' });
-
-      if (email) updates.email = email;
-      if (password) updates.password = password;
     }
 
-    if (Object.keys(updates).length === 0)
-      return res.status(400).json({ message: 'No valid fields provided to update' });
+    if (name) user.name = name;
+    if (email) user.email = email;
+    if (password) user.password = password;
 
-    const updated = await User.findByIdAndUpdate(req.user._id, updates, {
-      new: true,
-      runValidators: true,
-    }).select('-__v');
+    // Use save() rather than findByIdAndUpdate so the User model's
+    // pre('save') hook runs and hashes the new password. findByIdAndUpdate
+    // bypasses document middleware, which was writing plaintext passwords.
+    await user.save();
 
-    res.json({ id: updated._id, name: updated.name, email: updated.email, role: updated.role });
+    res.json({ id: user._id, name: user.name, email: user.email, role: user.role });
   } catch (err) {
     res.status(400).json({ message: err.message });
   }
